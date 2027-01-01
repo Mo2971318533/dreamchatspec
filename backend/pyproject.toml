@@ -1,0 +1,23 @@
+[project]
+name = "dreamchat-backend"
+version = "0.1.0"
+description = "星梦智能助手后端"
+requires-python = ">=3.11"
+dependencies = [
+    "fastapi>=0.110",
+    "uvicorn[standard]>=0.29",
+    "sqlalchemy>=2.0",
+    "bcrypt>=4.1",
+    "pyjwt>=2.8",
+    "pydantic-settings>=2.2",
+    "httpx>=0.27",
+]
+
+[dependency-groups]
+dev = [
+    "pytest>=8.0",
+]
+
+[tool.pytest.ini_options]
+testpaths = ["test"]
+pythonpath = ["."]

@@ -1,0 +1,23 @@
+# ===== Python =====
+__pycache__/
+*.py[cod]
+*.pyc
+.venv/
+venv/
+.pytest_cache/
+
+# ===== 环境变量与密钥（切勿提交）=====
+.env
+.env.*
+!.env.example
+
+# ===== 数据库（运行时数据）=====
+*.db
+*.sqlite
+*.sqlite3
+
+# ===== 系统 / 编辑器 =====
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/

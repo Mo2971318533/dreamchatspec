@@ -1,0 +1,1260 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<title>星梦智能助手 · 页面设计</title>
+<link rel="stylesheet" href="https://miaoda.feishu.cn/fonts/css2?family=Noto+Sans+SC:wght@300;400;500;700&amp;family=Chakra+Petch:wght@400;500;600&amp;display=swap">
+<style>
+/* ========== 基础 ========== */
+*{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --bg:#06080e;
+  --surface:#0a0f18;
+  --surface-2:#0e1420;
+  --line:rgba(150,180,225,.10);
+  --line-2:rgba(150,180,225,.20);
+  --line-3:rgba(150,180,225,.32);
+  --txt:#e7edf8;
+  --txt-2:#a2adc2;
+  --txt-3:#7a8599;
+  --cy:#63e2ff;
+  --vi:#9b8cff;
+  --err:#ff7d8c;
+  --ok:#5fd0a4;
+}
+html{font-size:14px}
+body{
+  background:var(--bg);color:var(--txt);
+  font-family:'Noto Sans SC','PingFang SC','Microsoft YaHei',system-ui,-apple-system,sans-serif;
+  font-size:14px;line-height:1.65;
+  -webkit-font-smoothing:antialiased;
+  overflow:hidden;
+}
+::selection{background:rgba(99,226,255,.22)}
+a{color:inherit;text-decoration:none}
+button{font-family:inherit;cursor:pointer;border:0;background:none;color:inherit}
+input,select,textarea{font-family:inherit;font-size:14px;color:var(--txt);outline:none}
+::-webkit-scrollbar{width:6px;height:6px}
+::-webkit-scrollbar-thumb{background:rgba(150,180,225,.16);border-radius:99px}
+::-webkit-scrollbar-thumb:hover{background:rgba(150,180,225,.28)}
+::-webkit-scrollbar-track{background:transparent}
+
+/* 背景层：星点 + 光晕 + 细网格 */
+.bg-layer{position:fixed;inset:0;pointer-events:none;z-index:0}
+.bg-layer::before{
+  content:"";position:absolute;inset:0;
+  background:
+    radial-gradient(900px 520px at 78% -10%, rgba(99,226,255,.10), transparent 70%),
+    radial-gradient(760px 480px at 12% 8%, rgba(155,140,255,.10), transparent 70%),
+    radial-gradient(1100px 700px at 50% 118%, rgba(99,140,255,.07), transparent 72%);
+}
+.bg-layer::after{
+  content:"";position:absolute;inset:0;opacity:.5;
+  background-image:
+    radial-gradient(1px 1px at 22px 34px, rgba(255,255,255,.45), transparent),
+    radial-gradient(1px 1px at 120px 90px, rgba(255,255,255,.28), transparent),
+    radial-gradient(1px 1px at 200px 160px, rgba(140,200,255,.35), transparent),
+    radial-gradient(1px 1px at 300px 60px, rgba(255,255,255,.18), transparent),
+    radial-gradient(1px 1px at 370px 220px, rgba(255,255,255,.22), transparent),
+    radial-gradient(1px 1px at 60px 250px, rgba(160,190,255,.24), transparent);
+  background-size:420px 300px;
+}
+.grid-mask{
+  position:fixed;inset:0;pointer-events:none;z-index:0;opacity:.35;
+  background-image:linear-gradient(rgba(150,180,225,.055) 1px,transparent 1px),
+                   linear-gradient(90deg,rgba(150,180,225,.055) 1px,transparent 1px);
+  background-size:84px 84px;
+  mask-image:radial-gradient(circle at 50% 40%, #000 0%, transparent 78%);
+  -webkit-mask-image:radial-gradient(circle at 50% 40%, #000 0%, transparent 78%);
+}
+
+/* ========== 通用版式 ========== */
+#main{position:relative;z-index:1;height:100vh;overflow-y:auto;overflow-x:hidden}
+.view{display:none;min-height:100vh}
+.view.active{display:block;animation:viewIn .38s ease both}
+@keyframes viewIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+
+.eyebrow{
+  font-family:'Chakra Petch','Noto Sans SC',sans-serif;
+  font-size:11px;letter-spacing:.26em;text-transform:uppercase;
+  color:var(--cy);opacity:.85;
+}
+.muted{color:var(--txt-2)}
+.dim{color:var(--txt-3)}
+
+/* 页头 */
+.topbar{
+  position:fixed;top:0;left:0;right:0;height:72px;z-index:50;
+  display:flex;align-items:center;justify-content:space-between;
+  padding:0 48px;
+  border-bottom:1px solid var(--line);
+  background:rgba(6,8,14,.72);
+  backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);
+  opacity:0;pointer-events:none;transition:opacity .25s;
+}
+body.logged .topbar{opacity:1;pointer-events:auto}
+.brand{display:flex;align-items:center;gap:10px}
+.brand .mark{
+  width:26px;height:26px;border:1px solid var(--line-3);border-radius:50%;
+  position:relative;flex:none;
+}
+.brand .mark::before,.brand .mark::after{
+  content:"";position:absolute;background:var(--cy);border-radius:50%;
+}
+.brand .mark::before{width:4px;height:4px;left:50%;top:50%;transform:translate(-50%,-50%);box-shadow:0 0 8px rgba(99,226,255,.9)}
+.brand .mark::after{width:100%;height:100%;border-radius:50%;background:none;border:1px dashed rgba(99,226,255,.25);animation:spin 18s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+.brand b{font-size:16px;font-weight:500;letter-spacing:.06em}
+.brand i{
+  font-style:normal;font-family:'Chakra Petch',sans-serif;font-size:10px;
+  letter-spacing:.24em;color:var(--txt-3);margin-left:2px;
+}
+.topnav{display:flex;gap:34px;margin-left:64px;margin-right:auto}
+.topnav a{
+  font-size:13px;color:var(--txt-2);padding:6px 0;position:relative;
+  letter-spacing:.04em;transition:color .2s;
+}
+.topnav a:hover{color:var(--txt)}
+.topnav a.on{color:var(--txt)}
+.topnav a.on::after{
+  content:"";position:absolute;left:0;right:0;bottom:-2px;height:1px;
+  background:var(--cy);box-shadow:0 0 8px rgba(99,226,255,.6);
+}
+.topright{display:flex;align-items:center;gap:10px}
+.btn-ghost{
+  height:34px;padding:0 16px;border:1px solid var(--line-2);border-radius:6px;
+  font-size:13px;color:var(--txt-2);transition:all .2s;background:transparent;
+}
+.btn-ghost:hover{color:var(--txt);border-color:var(--line-3);background:rgba(150,180,225,.06)}
+
+/* 按钮 */
+.btn-primary{
+  display:inline-flex;align-items:center;justify-content:center;gap:8px;
+  height:46px;padding:0 26px;border-radius:6px;
+  border:1px solid rgba(99,226,255,.42);
+  background:linear-gradient(180deg,rgba(99,226,255,.16),rgba(99,226,255,.05));
+  color:#cdf7ff;font-size:14px;letter-spacing:.06em;
+  transition:all .2s;position:relative;overflow:hidden;
+}
+.btn-primary:hover{border-color:rgba(99,226,255,.7);background:linear-gradient(180deg,rgba(99,226,255,.24),rgba(99,226,255,.08));box-shadow:0 0 24px rgba(99,226,255,.16)}
+.btn-primary:disabled{opacity:.5;cursor:not-allowed;box-shadow:none}
+.btn-primary.block{width:100%}
+.btn-primary.vi{border-color:rgba(155,140,255,.42);background:linear-gradient(180deg,rgba(155,140,255,.16),rgba(155,140,255,.05));color:#e0daff}
+.btn-primary.vi:hover{border-color:rgba(155,140,255,.7);background:linear-gradient(180deg,rgba(155,140,255,.24),rgba(155,140,255,.08));box-shadow:0 0 24px rgba(155,140,255,.16)}
+
+/* 表单 */
+.field{margin-bottom:18px}
+.flabel{
+  display:flex;align-items:center;gap:6px;font-size:12px;color:var(--txt-2);
+  letter-spacing:.08em;margin-bottom:8px;
+}
+.flabel .req{color:var(--cy);font-size:9px;transform:translateY(-3px)}
+.flabel .opt{color:var(--txt-3);font-size:11px;letter-spacing:0}
+.icontrol{position:relative}
+.icontrol input,.icontrol select,.icontrol textarea{
+  width:100%;height:44px;padding:0 14px;border-radius:6px;
+  background:rgba(150,180,225,.035);
+  border:1px solid var(--line-2);
+  transition:border-color .18s, background .18s, box-shadow .18s;
+}
+.icontrol input::placeholder,.icontrol textarea::placeholder{color:var(--txt-3)}
+.icontrol input:focus,.icontrol select:focus,.icontrol textarea:focus{
+  border-color:rgba(99,226,255,.55);
+  background:rgba(99,226,255,.05);
+  box-shadow:0 0 0 3px rgba(99,226,255,.07);
+}
+.icontrol.err input,.icontrol.err select,.icontrol.err textarea{border-color:rgba(255,125,140,.55)}
+.icontrol select{
+  appearance:none;-webkit-appearance:none;cursor:pointer;padding-right:36px;
+}
+.icontrol select option{background:#0e1420;color:var(--txt)}
+.icontrol.sel::after{
+  content:"";position:absolute;right:15px;top:50%;width:6px;height:6px;
+  border-right:1px solid var(--txt-3);border-bottom:1px solid var(--txt-3);
+  transform:translateY(-72%) rotate(45deg);pointer-events:none;
+}
+.icontrol textarea{height:auto;padding:12px 14px;resize:none;line-height:1.7}
+.eye{
+  position:absolute;right:6px;top:50%;transform:translateY(-50%);
+  width:34px;height:34px;display:grid;place-items:center;border-radius:4px;
+}
+.eye svg{width:17px;height:17px;stroke:var(--txt-3);fill:none;stroke-width:1.5}
+.eye:hover svg{stroke:var(--txt-2)}
+.errmsg{
+  font-size:12px;color:var(--err);height:0;overflow:hidden;
+  transition:height .18s, margin .18s;letter-spacing:.02em;
+}
+.field.has-err .errmsg{height:18px;margin-top:5px}
+.field.has-err .icontrol input,.field.has-err .icontrol select{border-color:rgba(255,125,140,.5)}
+
+/* 选项卡 */
+.tabs{position:relative;display:grid;grid-template-columns:1fr 1fr;gap:0;
+  padding:4px;border:1px solid var(--line-2);border-radius:8px;margin-bottom:28px;
+  background:rgba(150,180,225,.03)}
+.tabs .ind{
+  position:absolute;top:4px;left:4px;height:calc(100% - 8px);width:calc(50% - 4px);
+  background:rgba(99,226,255,.10);border:1px solid rgba(99,226,255,.32);
+  border-radius:6px;transition:transform .3s cubic-bezier(.4,0,.2,1);
+}
+.tabs .ind.r{transform:translateX(100%)}
+.tabs button{
+  position:relative;z-index:1;height:38px;font-size:13.5px;color:var(--txt-2);
+  letter-spacing:.14em;transition:color .2s;
+}
+.tabs button.on{color:#d8fbff}
+
+/* ========== 登录 / 注册 ========== */
+.auth{
+  min-height:100vh;display:grid;grid-template-columns:1.15fr .95fr;
+}
+.auth-visual{
+  position:relative;display:flex;align-items:center;
+  padding:0 0 0 140px;overflow:hidden;
+  border-right:1px solid var(--line);
+}
+.auth-visual::before{
+  content:"";position:absolute;inset:0;
+  background:radial-gradient(620px 620px at 42% 46%, rgba(99,226,255,.07), transparent 68%);
+}
+.constellation{position:absolute;right:-90px;top:50%;transform:translateY(-50%);width:720px;height:720px;opacity:.9}
+.auth-visual-inner{position:relative;z-index:2;max-width:520px}
+.auth-visual h1{
+  font-size:62px;font-weight:500;letter-spacing:.12em;line-height:1.1;margin:22px 0 0;
+  background:linear-gradient(180deg,#f2f8ff,#a9bdd8);
+  -webkit-background-clip:text;background-clip:text;color:transparent;
+}
+.auth-visual h1 em{font-style:normal;display:block;font-size:34px;letter-spacing:.24em;font-weight:300;color:var(--txt-2);background:none;-webkit-text-fill-color:var(--txt-2);margin-top:14px}
+.auth-visual p{color:var(--txt-2);font-size:14.5px;line-height:2;margin-top:26px;font-weight:300}
+.auth-divider{width:46px;height:1px;background:var(--line-3);margin:30px 0}
+.auth-facts{display:flex;gap:38px;margin-top:6px}
+.auth-facts div{font-size:12px;color:var(--txt-3);letter-spacing:.08em}
+.auth-facts b{display:block;font-family:'Chakra Petch',sans-serif;font-size:19px;color:var(--txt-2);font-weight:500;letter-spacing:.06em;margin-bottom:2px}
+
+.auth-panel{display:flex;align-items:center;justify-content:center;padding:40px}
+.auth-card{
+  width:440px;
+  border:1px solid var(--line-2);border-radius:12px;
+  background:linear-gradient(180deg,rgba(14,20,32,.92),rgba(8,12,20,.92));
+  padding:38px 40px 34px;
+  box-shadow:0 30px 80px rgba(0,0,0,.55), inset 0 1px 0 rgba(255,255,255,.04);
+  position:relative;
+}
+.auth-card::before{
+  content:"";position:absolute;top:-1px;left:40px;width:56px;height:1px;
+  background:var(--cy);box-shadow:0 0 10px var(--cy);
+}
+.auth-card h2{font-size:20px;font-weight:500;letter-spacing:.1em;margin-bottom:6px}
+.auth-card .sub{font-size:12.5px;color:var(--txt-3);margin-bottom:26px;letter-spacing:.04em}
+.auth-hint{
+  font-size:11.5px;color:var(--txt-3);text-align:center;margin-top:18px;
+  letter-spacing:.04em;
+}
+.auth-foot{font-size:11px;color:var(--txt-3);text-align:center;margin-top:26px;letter-spacing:.06em}
+.pane{display:none}
+.pane.on{display:block;animation:fadeIn .3s ease}
+@keyframes fadeIn{from{opacity:0}to{opacity:1}}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+
+/* ========== 主页面 ========== */
+.home{min-height:100vh;padding-top:72px;display:flex;flex-direction:column;justify-content:center;align-items:center;padding-bottom:40px}
+.home-title{text-align:center;margin-bottom:56px}
+.home-title h1{
+  font-size:46px;font-weight:400;letter-spacing:.24em;
+  background:linear-gradient(180deg,#ffffff,#9fb2cc);
+  -webkit-background-clip:text;background-clip:text;color:transparent;
+  margin-bottom:14px;
+}
+.home-title p{color:var(--txt-3);font-size:13px;letter-spacing:.2em}
+.entry-grid{display:grid;grid-template-columns:1fr 1fr;gap:26px;width:900px}
+.entry{
+  position:relative;height:270px;border:1px solid var(--line-2);border-radius:12px;
+  background:linear-gradient(180deg,rgba(13,19,31,.85),rgba(8,12,20,.85));
+  padding:36px 38px;text-align:left;overflow:hidden;transition:all .28s;
+  display:flex;flex-direction:column;justify-content:space-between;
+}
+.entry::before{
+  content:"";position:absolute;right:-60px;top:-60px;width:240px;height:240px;border-radius:50%;
+  background:radial-gradient(circle,rgba(99,226,255,.10),transparent 66%);
+  transition:opacity .3s;opacity:.6;
+}
+.entry.vi::before{background:radial-gradient(circle,rgba(155,140,255,.12),transparent 66%)}
+.entry:hover{border-color:rgba(99,226,255,.42);transform:translateY(-4px);box-shadow:0 24px 60px rgba(0,0,0,.5)}
+.entry.vi:hover{border-color:rgba(155,140,255,.42)}
+.entry .ico{width:40px;height:40px;stroke:var(--cy);fill:none;stroke-width:1.2;opacity:.9}
+.entry.vi .ico{stroke:var(--vi)}
+.entry h3{font-size:24px;font-weight:500;letter-spacing:.1em;margin:0 0 10px}
+.entry p{font-size:13px;color:var(--txt-3);line-height:1.9;letter-spacing:.02em;max-width:320px}
+.entry .go{display:flex;align-items:center;gap:8px;font-size:12px;color:var(--txt-3);letter-spacing:.14em;font-family:'Chakra Petch',sans-serif}
+.entry:hover .go{color:var(--cy)}
+.entry.vi:hover .go{color:var(--vi)}
+.entry .go svg{width:14px;height:14px;stroke:currentColor;fill:none;stroke-width:1.5;transition:transform .25s}
+.entry:hover .go svg{transform:translateX(4px)}
+.home-foot{margin-top:52px;font-size:11.5px;color:var(--txt-3);letter-spacing:.16em;display:flex;gap:26px}
+.home-foot span{display:flex;align-items:center;gap:8px}
+.home-foot i{width:4px;height:4px;border-radius:50%;background:var(--cy);opacity:.7;display:inline-block}
+
+/* ========== 功能页（星座 / 解梦） ========== */
+.func{height:100vh;display:flex;flex-direction:column;padding:104px 48px 34px}
+.func-inner{max-width:1720px;width:100%;margin:0 auto;flex:1;display:flex;flex-direction:column;min-height:0}
+.page-head{display:flex;align-items:flex-end;justify-content:space-between;margin-bottom:26px;flex:none}
+.page-head h2{font-size:30px;font-weight:400;letter-spacing:.16em;margin:8px 0 8px}
+.page-head p{font-size:13px;color:var(--txt-3);letter-spacing:.04em}
+.split{display:grid;grid-template-columns:600px 1fr;gap:26px;flex:1;min-height:0}
+.panel{
+  border:1px solid var(--line-2);border-radius:12px;
+  background:linear-gradient(180deg,rgba(13,19,31,.86),rgba(8,12,20,.86));
+  position:relative;height:100%;min-height:0;
+}
+.form-panel{padding:26px 30px 24px;overflow-y:auto}
+.panel-title{
+  display:flex;align-items:center;gap:10px;font-size:13px;color:var(--txt-2);
+  letter-spacing:.16em;margin-bottom:22px;
+}
+.panel-title::before{content:"";width:3px;height:13px;background:var(--cy);border-radius:1px;box-shadow:0 0 8px rgba(99,226,255,.55)}
+.panel-title.vi::before{background:var(--vi);box-shadow:0 0 8px rgba(155,140,255,.55)}
+.form-panel .field{margin-bottom:14px}
+.form-panel .panel-title{margin-bottom:18px}
+.grid-3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px}
+.grid-2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+
+/* 多选标签 */
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{
+  height:34px;padding:0 16px;border-radius:6px;font-size:12.5px;
+  border:1px solid var(--line-2);color:var(--txt-2);letter-spacing:.06em;
+  transition:all .18s;background:rgba(150,180,225,.03);
+}
+.chip:hover{color:var(--txt);border-color:var(--line-3)}
+.chip.on{
+  color:#d6faff;border-color:rgba(99,226,255,.55);
+  background:rgba(99,226,255,.10);box-shadow:0 0 14px rgba(99,226,255,.10);
+}
+.chip.on.vi{color:#e2dbff;border-color:rgba(155,140,255,.55);background:rgba(155,140,255,.10);box-shadow:0 0 14px rgba(155,140,255,.10)}
+
+/* 结果面板 */
+.result-panel{display:flex;flex-direction:column;overflow:hidden}
+.result-empty{
+  flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;
+  gap:16px;padding:40px;text-align:center;
+}
+.result-empty svg{width:46px;height:46px;stroke:var(--line-3);fill:none;stroke-width:1}
+.result-empty p{font-size:13px;color:var(--txt-3);letter-spacing:.06em;line-height:1.9}
+.result-loading{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:20px}
+.orb{
+  width:64px;height:64px;border-radius:50%;position:relative;
+  border:1px solid rgba(99,226,255,.25);
+}
+.orb::before{
+  content:"";position:absolute;inset:-8px;border-radius:50%;
+  border:1px dashed rgba(99,226,255,.18);animation:spin 8s linear infinite;
+}
+.orb::after{
+  content:"";position:absolute;inset:20px;border-radius:50%;background:var(--cy);
+  filter:blur(2px);animation:pulse 1.6s ease-in-out infinite;
+}
+@keyframes pulse{0%,100%{opacity:.35;transform:scale(.85)}50%{opacity:.9;transform:scale(1.05)}}
+.result-loading p{font-size:12.5px;color:var(--txt-2);letter-spacing:.14em}
+.load-bar{width:200px;height:1px;background:var(--line-2);overflow:hidden;position:relative}
+.load-bar::after{content:"";position:absolute;left:0;top:0;height:100%;width:40%;background:var(--cy);animation:slide 1.4s ease-in-out infinite}
+@keyframes slide{0%{transform:translateX(-100%)}100%{transform:translateX(350%)}}
+
+.result-body{padding:28px 32px 30px;flex:1;overflow-y:auto}
+.result-head{display:flex;align-items:center;justify-content:space-between;padding-bottom:20px;border-bottom:1px solid var(--line);margin-bottom:22px}
+.result-head .l{display:flex;align-items:center;gap:16px}
+.sign-badge{
+  width:56px;height:56px;border-radius:50%;display:grid;place-items:center;flex:none;
+  border:1px solid rgba(99,226,255,.35);background:rgba(99,226,255,.07);
+  font-family:'Chakra Petch',sans-serif;font-size:18px;color:var(--cy);
+}
+.sign-badge.vi{border-color:rgba(155,140,255,.35);background:rgba(155,140,255,.07);color:var(--vi)}
+.result-head h3{font-size:19px;font-weight:500;letter-spacing:.1em;margin-bottom:3px}
+.result-head .meta{font-size:12px;color:var(--txt-3);letter-spacing:.04em}
+.result-head .time{font-size:11.5px;color:var(--txt-3);font-family:'Chakra Petch','Noto Sans SC',sans-serif;letter-spacing:.08em}
+
+.sec{margin-bottom:24px}
+.sec:last-child{margin-bottom:0}
+.sec-h{display:flex;align-items:center;gap:9px;font-size:12px;color:var(--txt-2);letter-spacing:.18em;margin-bottom:11px}
+.sec-h::before{content:"";width:4px;height:4px;border-radius:50%;background:var(--cy);box-shadow:0 0 6px rgba(99,226,255,.8)}
+.sec-h.vi::before{background:var(--vi);box-shadow:0 0 6px rgba(155,140,255,.8)}
+.sec p{font-size:13.5px;line-height:2;color:#c3ccdd;font-weight:300}
+.sec p + p{margin-top:8px}
+
+.fortune{display:grid;grid-template-columns:1fr 1fr;gap:1px;background:var(--line);border:1px solid var(--line);border-radius:8px;overflow:hidden}
+.fortune div{background:rgba(10,15,24,.9);padding:15px 16px}
+.fortune dt{font-size:11.5px;color:var(--cy);letter-spacing:.14em;margin-bottom:6px}
+.fortune dd{font-size:12.5px;line-height:1.85;color:#b4bfd1}
+
+.lucky{display:flex;gap:12px}
+.lucky-card{
+  flex:1;border:1px solid var(--line);border-radius:8px;padding:14px 16px;
+  display:flex;align-items:center;gap:12px;background:rgba(150,180,225,.03);
+}
+.lucky-card .dot{width:26px;height:26px;border-radius:50%;flex:none;border:1px solid rgba(255,255,255,.14)}
+.lucky-card .num{
+  width:26px;height:26px;border-radius:50%;flex:none;display:grid;place-items:center;
+  font-family:'Chakra Petch',sans-serif;font-size:13px;color:var(--cy);
+  border:1px solid rgba(99,226,255,.3);
+}
+.lucky-card b{display:block;font-size:11px;color:var(--txt-3);font-weight:400;letter-spacing:.14em}
+.lucky-card span{font-size:13px;color:var(--txt)}
+.lucky-card span.en{font-family:'Chakra Petch',sans-serif;font-size:10px;letter-spacing:.2em;color:var(--txt-3)}
+
+.tips{list-style:none;display:flex;flex-direction:column;gap:9px}
+.tips li{
+  display:flex;gap:10px;font-size:13px;color:#c3ccdd;line-height:1.85;font-weight:300;
+}
+.tips li::before{
+  content:"";width:5px;height:5px;border-radius:50%;border:1px solid var(--cy);
+  flex:none;margin-top:9px;opacity:.8;
+}
+
+/* 解梦 */
+.dream-text{min-height:118px}
+.counter{
+  display:flex;justify-content:flex-end;font-size:11px;color:var(--txt-3);
+  margin-top:6px;font-family:'Chakra Petch','Noto Sans SC',sans-serif;letter-spacing:.06em;
+}
+.counter.warn{color:#ffb86b}
+.angles{display:grid;gap:10px}
+.angle{
+  border:1px solid var(--line);border-radius:8px;padding:14px 16px;
+  background:rgba(150,180,225,.03);
+}
+.angle h4{font-size:12px;color:var(--vi);letter-spacing:.16em;margin-bottom:6px;font-weight:400}
+.angle p{font-size:12.5px;line-height:1.9;color:#b4bfd1}
+.verdict{
+  display:inline-flex;align-items:center;gap:9px;height:34px;padding:0 16px;border-radius:99px;
+  font-size:12.5px;letter-spacing:.12em;
+}
+.verdict i{width:5px;height:5px;border-radius:50%;background:currentColor;box-shadow:0 0 8px currentColor}
+.verdict.good{color:var(--ok);border:1px solid rgba(95,208,164,.4);background:rgba(95,208,164,.08)}
+.verdict.normal{color:var(--cy);border:1px solid rgba(99,226,255,.35);background:rgba(99,226,255,.07)}
+.verdict.warn{color:#ffb86b;border:1px solid rgba(255,184,107,.38);background:rgba(255,184,107,.08)}
+
+/* toast */
+#toast{
+  position:fixed;right:36px;bottom:34px;transform:translateY(12px);
+  padding:11px 22px;border-radius:6px;font-size:12.5px;letter-spacing:.06em;
+  border:1px solid var(--line-3);background:rgba(14,20,32,.96);color:var(--txt);
+  opacity:0;pointer-events:none;transition:all .3s;z-index:99;
+  box-shadow:0 18px 40px rgba(0,0,0,.5);
+}
+#toast.on{opacity:1;transform:translateY(0)}
+
+/* 响应式（低于 1600 收窄） */
+@media (max-width:1600px){
+  .split{grid-template-columns:520px 1fr}
+  .entry-grid{width:820px}
+  .auth-visual{padding-left:90px}
+  .constellation{right:-160px}
+}
+@media (max-width:1366px){
+  .split{grid-template-columns:470px 1fr}
+  .func{padding:104px 32px 32px}
+  .auth-visual h1{font-size:50px}
+  .topbar{padding:0 32px}
+}
+</style>
+</head>
+<body>
+<div class="bg-layer"></div>
+<div class="grid-mask"></div>
+
+<header class="topbar">
+  <a class="brand" href="#/home">
+    <span class="mark"></span>
+    <b>星梦智能助手</b>
+    <i>STAR DREAM</i>
+  </a>
+  <nav class="topnav">
+    <a href="#/home" data-nav="home">首页</a>
+    <a href="#/zodiac" data-nav="zodiac">星座分析</a>
+    <a href="#/dream" data-nav="dream">周公解梦</a>
+  </nav>
+  <div class="topright">
+    <button class="btn-ghost" id="btnHistory">历史记录</button>
+    <button class="btn-ghost" id="btnLogout">退出登录</button>
+  </div>
+</header>
+
+<main id="main">
+
+  <!-- ================= 登录 / 注册 ================= -->
+  <section class="view" id="v-auth">
+    <div class="auth">
+      <div class="auth-visual">
+        <svg class="constellation" viewBox="0 0 600 600" aria-hidden="true">
+          <circle cx="300" cy="300" r="228" fill="none" stroke="rgba(150,180,225,.09)"/>
+          <circle cx="300" cy="300" r="168" fill="none" stroke="rgba(150,180,225,.06)" stroke-dasharray="2 9"/>
+          <circle cx="300" cy="300" r="98" fill="none" stroke="rgba(99,226,255,.07)"/>
+          <path d="M118 372 L206 252 L334 296 L302 148 L424 206 L470 330"
+                fill="none" stroke="rgba(99,226,255,.22)" stroke-width="1"/>
+          <path d="M206 252 L232 402 L118 372 M424 206 L470 330 L372 452 L232 402"
+                fill="none" stroke="rgba(155,140,255,.16)" stroke-width="1"/>
+          <g fill="#63e2ff">
+            <circle cx="118" cy="372" r="2.6" opacity=".9"/>
+            <circle cx="334" cy="296" r="2.2" opacity=".7"/>
+            <circle cx="302" cy="148" r="2.4" opacity=".85"/>
+            <circle cx="232" cy="402" r="2" opacity=".6"/>
+          </g>
+          <g fill="rgba(255,255,255,.7)">
+            <circle cx="206" cy="252" r="2"/>
+            <circle cx="424" cy="206" r="1.8"/>
+            <circle cx="470" cy="330" r="1.6"/>
+            <circle cx="372" cy="452" r="1.6"/>
+          </g>
+          <circle cx="300" cy="300" r="3.4" fill="#fff" opacity=".95"/>
+        </svg>
+        <div class="auth-visual-inner">
+          <div class="eyebrow">AI · Zodiac · Dream</div>
+          <h1>星梦<em>INTELLIGENT ASSISTANT</em></h1>
+          <p>以星象为引，以梦境为镜。<br>填写你的出生信息或一段梦境，AI 会生成一份只属于你的解读。</p>
+          <div class="auth-divider"></div>
+          <div class="auth-facts">
+            <div><b>12</b>星座维度</div>
+            <div><b>04</b>运势板块</div>
+            <div><b>&lt;10s</b>生成响应</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="auth-panel">
+        <div class="auth-card">
+          <div class="tabs" id="tabs">
+            <span class="ind" id="tabInd"></span>
+            <button class="on" data-tab="login">登录</button>
+            <button data-tab="register">注册</button>
+          </div>
+
+          <!-- 登录 -->
+          <div class="pane on" id="pane-login">
+            <h2>欢迎回来</h2>
+            <p class="sub">使用用户名或邮箱登录，继续你的星梦旅程。</p>
+            <div class="field" id="f-acc">
+              <label class="flabel">账号 <span class="req">*</span></label>
+              <div class="icontrol"><input id="acc" type="text" placeholder="用户名或邮箱" autocomplete="username"></div>
+              <p class="errmsg"></p>
+            </div>
+            <div class="field" id="f-pwd">
+              <label class="flabel">密码 <span class="req">*</span></label>
+              <div class="icontrol">
+                <input id="pwd" type="password" placeholder="请输入密码" autocomplete="current-password">
+                <button class="eye" type="button" data-eye="pwd" aria-label="显示密码">
+                  <svg viewBox="0 0 24 24"><path d="M2 12s3.6-6.5 10-6.5S22 12 22 12s-3.6 6.5-10 6.5S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>
+                </button>
+              </div>
+              <p class="errmsg"></p>
+            </div>
+            <button class="btn-primary block" id="btnLogin" style="margin-top:6px">登 录</button>
+            <p class="auth-hint">原型演示：账号非空、密码不少于 6 位即可进入</p>
+          </div>
+
+          <!-- 注册 -->
+          <div class="pane" id="pane-register">
+            <h2>创建账号</h2>
+            <p class="sub">注册后返回登录页，手动登录即可使用。</p>
+            <div class="field" id="f-user">
+              <label class="flabel">用户名 <span class="req">*</span></label>
+              <div class="icontrol"><input id="rUser" type="text" placeholder="3-20 位字母、数字或下划线" autocomplete="username"></div>
+              <p class="errmsg"></p>
+            </div>
+            <div class="field" id="f-mail">
+              <label class="flabel">邮箱 <span class="req">*</span></label>
+              <div class="icontrol"><input id="rMail" type="text" placeholder="请输入邮箱" autocomplete="email"></div>
+              <p class="errmsg"></p>
+            </div>
+            <div class="row2">
+              <div class="field" id="f-rpwd">
+                <label class="flabel">密码 <span class="req">*</span></label>
+                <div class="icontrol">
+                  <input id="rPwd" type="password" placeholder="6-20 位">
+                  <button class="eye" type="button" data-eye="rPwd" aria-label="显示密码">
+                    <svg viewBox="0 0 24 24"><path d="M2 12s3.6-6.5 10-6.5S22 12 22 12s-3.6 6.5-10 6.5S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>
+                  </button>
+                </div>
+                <p class="errmsg"></p>
+              </div>
+              <div class="field" id="f-rpwd2">
+                <label class="flabel">确认密码 <span class="req">*</span></label>
+                <div class="icontrol"><input id="rPwd2" type="password" placeholder="再次输入密码"></div>
+                <p class="errmsg"></p>
+              </div>
+            </div>
+            <button class="btn-primary block" id="btnRegister" style="margin-top:4px">注 册</button>
+            <p class="auth-hint">注册不发送验证邮件，提交即生效</p>
+          </div>
+
+          <p class="auth-foot">登录即表示同意《用户协议》与《隐私政策》</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= 主页面 ================= -->
+  <section class="view" id="v-home">
+    <div class="home">
+      <div class="home-title">
+        <h1>星梦智能助手</h1>
+        <p>ZODIAC &nbsp;·&nbsp; DREAM &nbsp;·&nbsp; AI INTERPRETATION</p>
+      </div>
+      <div class="entry-grid">
+        <button class="entry" onclick="go('zodiac')">
+          <svg class="ico" viewBox="0 0 24 24">
+            <circle cx="12" cy="12" r="3.2"/>
+            <path d="M12 3v3M12 18v3M3 12h3M18 12h3M5.6 5.6l2.1 2.1M16.3 16.3l2.1 2.1M18.4 5.6l-2.1 2.1M7.7 16.3l-2.1 2.1"/>
+            <circle cx="12" cy="12" r="9.2" stroke-dasharray="1 3.4"/>
+          </svg>
+          <div>
+            <h3>星座分析</h3>
+            <p>填写出生信息与关注点，生成性格特点、近期运势、幸运色与建议提醒。</p>
+          </div>
+          <span class="go">ENTER
+            <svg viewBox="0 0 24 24"><path d="M4 12h15M13 6l6 6-6 6"/></svg>
+          </span>
+        </button>
+
+        <button class="entry vi" onclick="go('dream')">
+          <svg class="ico" viewBox="0 0 24 24">
+            <path d="M16.5 3.6a8.6 8.6 0 1 0 3.9 14.2A7 7 0 0 1 16.5 3.6z"/>
+            <path d="M18.5 3v3M17 4.5h3" stroke-linecap="round"/>
+          </svg>
+          <div>
+            <h3>周公解梦</h3>
+            <p>描述你的梦境与近期状态，获得核心寓意、多角度解读与生活建议。</p>
+          </div>
+          <span class="go">ENTER
+            <svg viewBox="0 0 24 24"><path d="M4 12h15M13 6l6 6-6 6"/></svg>
+          </span>
+        </button>
+      </div>
+      <div class="home-foot">
+        <span><i></i>出生信息与梦境内容仅本人可见</span>
+        <span><i></i>结果自动保存至历史记录</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= 星座分析 ================= -->
+  <section class="view" id="v-zodiac">
+    <div class="func">
+      <div class="func-inner">
+        <div class="page-head">
+          <div>
+            <div class="eyebrow">Zodiac Analysis</div>
+            <h2>星座分析</h2>
+            <p>按出生月日推算太阳星座，结合填写的信息生成个性化报告。</p>
+          </div>
+          <button class="btn-ghost" onclick="go('home')">返回首页</button>
+        </div>
+
+        <div class="split">
+          <!-- 表单 -->
+          <div class="panel form-panel">
+            <div class="panel-title">测算信息</div>
+
+            <div class="field" id="z-date">
+              <label class="flabel">出生日期 <span class="req">*</span></label>
+              <div class="grid-3">
+                <div class="icontrol sel"><select id="zYear"></select></div>
+                <div class="icontrol sel"><select id="zMonth"></select></div>
+                <div class="icontrol sel"><select id="zDay"></select></div>
+              </div>
+              <p class="errmsg"></p>
+            </div>
+
+            <div class="grid-2">
+              <div class="field">
+                <label class="flabel">出生时间 <span class="opt">选填</span></label>
+                <div class="icontrol sel"><select id="zHour"></select></div>
+              </div>
+              <div class="field">
+                <label class="flabel">出生地点 <span class="opt">选填</span></label>
+                <div class="icontrol"><input id="zCity" type="text" placeholder="如：广东湛江"></div>
+              </div>
+            </div>
+
+            <div class="grid-2">
+              <div class="field">
+                <label class="flabel">性别 <span class="opt">选填</span></label>
+                <div class="icontrol sel">
+                  <select id="zGender"><option value="">不填写</option><option>男</option><option>女</option></select>
+                </div>
+              </div>
+              <div class="field">
+                <label class="flabel">情感状态 <span class="opt">选填</span></label>
+                <div class="icontrol sel">
+                  <select id="zLove"><option value="">不填写</option><option>单身</option><option>恋爱</option><option>已婚</option></select>
+                </div>
+              </div>
+            </div>
+
+            <div class="field">
+              <label class="flabel">职业 <span class="opt">选填</span></label>
+              <div class="icontrol"><input id="zJob" type="text" placeholder="如：学生 / 产品经理"></div>
+            </div>
+
+            <div class="field" id="z-focus">
+              <label class="flabel">测算关注点 <span class="req">*</span></label>
+              <div class="chips" data-multi="focus">
+                <button class="chip" type="button">性格</button>
+                <button class="chip" type="button">事业</button>
+                <button class="chip" type="button">感情</button>
+                <button class="chip" type="button">健康</button>
+                <button class="chip" type="button">财运</button>
+              </div>
+              <p class="errmsg"></p>
+            </div>
+
+            <button class="btn-primary block" id="btnZodiac" style="margin-top:8px">生成星座报告</button>
+            <p class="auth-hint" style="margin-top:12px">生成约需 5–10 秒，结果自动保存</p>
+          </div>
+
+          <!-- 结果 -->
+          <div class="panel result-panel" id="zResult">
+            <div class="result-empty">
+              <svg viewBox="0 0 24 24">
+                <circle cx="12" cy="12" r="9"/>
+                <path d="M12 7v5l3.5 2"/>
+                <path d="M12 2v2M12 20v2M2 12h2M20 12h2" stroke-dasharray="1 2"/>
+              </svg>
+              <p>填写左侧信息并提交<br>这里会展示你的专属星座报告</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= 周公解梦 ================= -->
+  <section class="view" id="v-dream">
+    <div class="func">
+      <div class="func-inner">
+        <div class="page-head">
+          <div>
+            <div class="eyebrow">Dream Interpretation</div>
+            <h2>周公解梦</h2>
+            <p>描述梦境与近期状态，按关注点生成多角度解读。</p>
+          </div>
+          <button class="btn-ghost" onclick="go('home')">返回首页</button>
+        </div>
+
+        <div class="split">
+          <!-- 表单 -->
+          <div class="panel form-panel">
+            <div class="panel-title vi">梦境信息</div>
+
+            <div class="field" id="d-text">
+              <label class="flabel">梦境内容 <span class="req">*</span></label>
+              <div class="icontrol">
+                <textarea id="dText" class="dream-text" placeholder="尽量描述具体场景、人物和你的感受……"></textarea>
+              </div>
+              <div class="counter" id="dCounter">0 / 500</div>
+              <p class="errmsg"></p>
+            </div>
+
+            <div class="grid-2">
+              <div class="field">
+                <label class="flabel">做梦时间 <span class="req">*</span></label>
+                <div class="icontrol sel">
+                  <select id="dWhen">
+                    <option value="">请选择</option>
+                    <option>今天</option><option>昨晚</option><option>三天前</option>
+                    <option>一周内</option><option>一个月内</option><option>更早</option>
+                  </select>
+                </div>
+              </div>
+              <div class="field" id="d-gender">
+                <label class="flabel">性别 <span class="req">*</span></label>
+                <div class="icontrol sel">
+                  <select id="dGender"><option value="">请选择</option><option>男</option><option>女</option></select>
+                </div>
+                <p class="errmsg"></p>
+              </div>
+            </div>
+
+            <div class="grid-2">
+              <div class="field" id="d-age">
+                <label class="flabel">年龄 <span class="req">*</span></label>
+                <div class="icontrol sel">
+                  <select id="dAge">
+                    <option value="">请选择</option>
+                    <option>18–25</option><option>26–35</option><option>36–45</option><option>46–54</option><option>55+</option>
+                  </select>
+                </div>
+                <p class="errmsg"></p>
+              </div>
+              <div class="field" id="d-job">
+                <label class="flabel">职业 <span class="req">*</span></label>
+                <div class="icontrol"><input id="dJob" type="text" placeholder="如：学生"></div>
+                <p class="errmsg"></p>
+              </div>
+            </div>
+
+            <div class="field" id="d-state">
+              <label class="flabel">近期状态 <span class="req">*</span> <span class="opt">可多选</span></label>
+              <div class="chips" data-multi="state">
+                <button class="chip" type="button">压力大</button>
+                <button class="chip" type="button">开心</button>
+                <button class="chip" type="button">焦虑</button>
+                <button class="chip" type="button">疲惫</button>
+                <button class="chip" type="button">平静</button>
+              </div>
+              <p class="errmsg"></p>
+            </div>
+
+            <div class="field" id="d-focus">
+              <label class="flabel">解梦关注点 <span class="req">*</span> <span class="opt">可多选</span></label>
+              <div class="chips" data-multi="dfocus">
+                <button class="chip vi" type="button">事业</button>
+                <button class="chip vi" type="button">感情</button>
+                <button class="chip vi" type="button">健康</button>
+              </div>
+              <p class="errmsg"></p>
+            </div>
+
+            <button class="btn-primary vi block" id="btnDream" style="margin-top:8px">开始解梦</button>
+            <p class="auth-hint" style="margin-top:12px">解读约需 5–10 秒，结果自动保存</p>
+          </div>
+
+          <!-- 结果 -->
+          <div class="panel result-panel" id="dResult">
+            <div class="result-empty">
+              <svg viewBox="0 0 24 24">
+                <path d="M16.5 3.6a8.6 8.6 0 1 0 3.9 14.2A7 7 0 0 1 16.5 3.6z"/>
+                <path d="M18 3v3M16.5 4.5h3" stroke-linecap="round"/>
+              </svg>
+              <p>填写左侧梦境信息并提交<br>这里会展示核心寓意与多角度解读</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<div id="toast"></div>
+
+<script>
+/* ==================== 工具 ==================== */
+const $ = (s, r = document) => r.querySelector(s);
+const $$ = (s, r = document) => Array.from(r.querySelectorAll(s));
+
+let toastTimer;
+function toast(msg){
+  const t = $('#toast');
+  t.textContent = msg;
+  t.classList.add('on');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => t.classList.remove('on'), 2200);
+}
+
+/* ==================== 路由 ==================== */
+const AUTH_KEY = 'sd_demo_auth';
+let authed = sessionStorage.getItem(AUTH_KEY) === '1';
+
+function go(name){ location.hash = '#/' + name; }
+
+function render(){
+  let name = (location.hash.replace(/^#\/?/, '') || 'auth').split('?')[0];
+  if (!['auth','home','zodiac','dream'].includes(name)) name = 'auth';
+
+  // 鉴权：未登录访问受保护页 → 记录目标页并回登录页
+  if (name !== 'auth' && !authed){
+    sessionStorage.setItem('sd_redirect', name);
+    location.hash = '#/auth';
+    return;
+  }
+  if (name === 'auth' && authed){
+    location.hash = '#/home';
+    return;
+  }
+
+  $$('.view').forEach(v => v.classList.remove('active'));
+  const view = $('#v-' + name);
+  if (view) view.classList.add('active');
+  document.body.classList.toggle('logged', name !== 'auth');
+
+  $$('[data-nav]').forEach(a => a.classList.toggle('on', a.dataset.nav === name));
+  $('#main').scrollTop = 0;
+}
+
+window.addEventListener('hashchange', render);
+
+/* ==================== 选项卡 ==================== */
+let tab = 'login';
+const tabBtns = $$('#tabs button');
+tabBtns.forEach((b, i) => {
+  b.addEventListener('click', () => {
+    tab = b.dataset.tab;
+    tabBtns.forEach(x => x.classList.toggle('on', x === b));
+    $('#tabInd').classList.toggle('r', tab === 'register');
+    $('#pane-login').classList.toggle('on', tab === 'login');
+    $('#pane-register').classList.toggle('on', tab === 'register');
+    clearAllErr();
+  });
+});
+
+/* 密码可见性 */
+$$('.eye').forEach(btn => {
+  btn.addEventListener('click', () => {
+    const input = document.getElementById(btn.dataset.eye);
+    const toText = input.type === 'password';
+    input.type = toText ? 'text' : 'password';
+    btn.style.opacity = toText ? '1' : '.7';
+  });
+});
+
+/* 错误提示 */
+function setErr(fieldId, msg){
+  const f = document.getElementById(fieldId);
+  if (!f) return false;
+  f.classList.add('has-err');
+  const p = f.querySelector('.errmsg');
+  if (p) p.textContent = msg;
+  return false;
+}
+function clearErr(fieldId){
+  const f = document.getElementById(fieldId);
+  if (!f) return;
+  f.classList.remove('has-err');
+  const p = f.querySelector('.errmsg');
+  if (p) p.textContent = '';
+}
+function clearAllErr(){ $$('.field').forEach(f => { f.classList.remove('has-err'); const p = f.querySelector('.errmsg'); if (p) p.textContent = ''; }); }
+
+/* ==================== 登录 ==================== */
+$('#btnLogin').addEventListener('click', () => {
+  [['f-acc'], ['f-pwd']].forEach(([id]) => clearErr(id));
+  const acc = $('#acc').value.trim();
+  const pwd = $('#pwd').value;
+
+  if (!acc) return setErr('f-acc', '请输入用户名或邮箱');
+  if (!pwd) return setErr('f-pwd', '请输入密码');
+  if (pwd.length < 6) return setErr('f-pwd', '用户名或密码错误');
+
+  authed = true;
+  sessionStorage.setItem(AUTH_KEY, '1');
+  $('#pwd').value = '';
+  const redirect = sessionStorage.getItem('sd_redirect');
+  sessionStorage.removeItem('sd_redirect');
+  go(redirect || 'home');
+});
+
+/* ==================== 注册 ==================== */
+/* 模拟已占用：用于演示「用户名已存在 / 邮箱已被注册」两个错误态 */
+const TAKEN_USERS = ['stardream', 'admin'];
+const TAKEN_MAILS = ['admin@stardream.com'];
+
+$('#btnRegister').addEventListener('click', () => {
+  clearAllErr();
+  const user = $('#rUser').value.trim().toLowerCase();
+  const mail = $('#rMail').value.trim().toLowerCase();
+  const pwd  = $('#rPwd').value;
+  const pwd2 = $('#rPwd2').value;
+
+  if (!user) return setErr('f-user', '用户名需为 3-20 个字符，只能包含字母、数字、下划线');
+  if (!/^[a-z0-9_]{3,20}$/.test(user)) return setErr('f-user', '用户名需为 3-20 个字符，只能包含字母、数字、下划线');
+  if (TAKEN_USERS.includes(user)) return setErr('f-user', '用户名已存在');
+  if (!mail || !/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(mail)) return setErr('f-mail', '邮箱格式不正确');
+  if (TAKEN_MAILS.includes(mail)) return setErr('f-mail', '邮箱已被注册');
+  if (pwd.length < 6 || pwd.length > 20) return setErr('f-rpwd', '密码长度需为 6-20 个字符');
+  if (pwd !== pwd2) return setErr('f-rpwd2', '密码不一致，请重新输入');
+
+  const btn = $('#btnRegister');
+  btn.disabled = true;
+  btn.textContent = '提交中…';
+  setTimeout(() => {
+    btn.disabled = false;
+    btn.textContent = '注 册';
+    $('#acc').value = user;
+    tabBtns[0].click();
+    toast('注册成功，请使用该账号登录');
+    clearAllErr();
+  }, 650);
+});
+
+/* ==================== 星座分析：下拉初始化 ==================== */
+(function initZodiac(){
+  const y = $('#zYear'), m = $('#zMonth'), d = $('#zDay'), h = $('#zHour');
+  y.innerHTML = '<option value="">年</option>' + Array.from({length: 71}, (_, i) => 2010 - i)
+    .map(v => `<option value="${v}">${v}</option>`).join('');
+  m.innerHTML = '<option value="">月</option>' + Array.from({length: 12}, (_, i) => i + 1)
+    .map(v => `<option value="${v}">${v}</option>`).join('');
+  h.innerHTML = '<option value="">不填写</option>' + Array.from({length: 24}, (_, i) => i)
+    .map(v => `<option value="${v}">${String(v).padStart(2,'0')}:00</option>`).join('');
+  fillDays();
+
+  function fillDays(){
+    const mv = parseInt(m.value || '0', 10);
+    const yv = parseInt(y.value || '2000', 10);
+    const days = mv ? new Date(yv, mv, 0).getDate() : 31;
+    const cur = d.value;
+    d.innerHTML = '<option value="">日</option>' + Array.from({length: days}, (_, i) => i + 1)
+      .map(v => `<option value="${v}">${v}</option>`).join('');
+    if (cur && parseInt(cur, 10) <= days) d.value = cur;
+  }
+  y.addEventListener('change', fillDays);
+  m.addEventListener('change', fillDays);
+})();
+
+/* 星座推算 */
+const SIGN_STARTS = [
+  [1,20,'水瓶座'],[2,19,'双鱼座'],[3,21,'白羊座'],[4,20,'金牛座'],[5,21,'双子座'],
+  [6,22,'巨蟹座'],[7,23,'狮子座'],[8,23,'处女座'],[9,23,'天秤座'],[10,24,'天蝎座'],
+  [11,23,'射手座'],[12,22,'摩羯座']
+];
+function sunSign(mo, day){
+  let name = '摩羯座';
+  for (const [sm, sd, n] of SIGN_STARTS){
+    if (mo > sm || (mo === sm && day >= sd)) name = n;
+  }
+  return name;
+}
+const SIGN_META = {
+  '白羊座': { el:'火', code:'ARI', color:'赤焰红', hex:'#FF6B5A', num:3, line:'行动永远比犹豫先一步，你身上有种未经修饰的直率，容易被记住，也容易在细节上吃亏。' },
+  '金牛座': { el:'土', code:'TAU', color:'苔原绿', hex:'#7FB069', num:6, line:'你对稳定有天然的执念，喜欢确定的东西：熟悉的味道、可预期的节奏、看得见回报的投入。' },
+  '双子座': { el:'风', code:'GEM', color:'星屑银', hex:'#C9D6E5', num:5, line:'你的注意力像光一样跳，兴趣广泛、反应极快，但真正让你沉下心的东西其实很少。' },
+  '巨蟹座': { el:'水', code:'CAN', color:'月白', hex:'#DCE8F5', num:2, line:'你对情绪的感知细到别人察觉不到的层次，习惯先照顾别人的感受，再处理自己的委屈。' },
+  '狮子座': { el:'火', code:'LEO', color:'曜金', hex:'#E8B65A', num:1, line:'你需要被看见，也值得被看见。你在意体面，更在意做出来的东西配不配得上自己的名字。' },
+  '处女座': { el:'土', code:'VIR', color:'竹青', hex:'#8FBFA0', num:7, line:'你对「还不够好」的敏感远超常人，这份挑剔既是你的效率来源，也是最容易消耗你的地方。' },
+  '天秤座': { el:'风', code:'LIB', color:'雾粉', hex:'#E7A9C0', num:6, line:'你天生会权衡，能看到每一种立场里合理的部分，代价是决定往往被推迟到不能再推迟。' },
+  '天蝎座': { el:'水', code:'SCO', color:'深紫', hex:'#8B6FD6', num:9, line:'你的浓度很高，喜欢就是彻底喜欢，在意就会反复确认。你不太说，但几乎什么都清楚。' },
+  '射手座': { el:'火', code:'SAG', color:'暮橙', hex:'#F09A4B', num:3, line:'你需要空间胜过需要安全感，讨厌被定义、被安排、被要求按同一种方式生活。' },
+  '摩羯座': { el:'土', code:'CAP', color:'岩灰', hex:'#9AA3AE', num:8, line:'你比同龄人更早学会把情绪收好、把事做完。耐力是你最被低估的能力。' },
+  '水瓶座': { el:'风', code:'AQU', color:'电蓝', hex:'#5FA8FF', num:4, line:'你习惯从旁观的视角看事情，能跳出别人的共识，也因此常被误解为疏离。' },
+  '双鱼座': { el:'水', code:'PIS', color:'海蓝', hex:'#5EC7D6', num:7, line:'你的感受力像水，能渗进别人的情绪里。共情是你的天赋，边界感是你要补的功课。' }
+};
+
+/* 多选 */
+$$('.chips').forEach(box => {
+  box.addEventListener('click', e => {
+    const chip = e.target.closest('.chip');
+    if (!chip) return;
+    chip.classList.toggle('on');
+    const field = chip.closest('.field');
+    if (field) clearErr(field.id);
+  });
+});
+function picked(name){
+  const box = document.querySelector(`.chips[data-multi="${name}"]`);
+  return box ? $$('.chip.on', box).map(c => c.textContent.trim()) : [];
+}
+
+/* 生成态 */
+function showLoading(target, text){
+  target.innerHTML = `<div class="result-loading">
+    <div class="orb"></div>
+    <p>${text}</p>
+    <div class="load-bar"></div>
+  </div>`;
+}
+function nowStr(){
+  const d = new Date();
+  const p = n => String(n).padStart(2,'0');
+  return `${d.getFullYear()}-${p(d.getMonth()+1)}-${p(d.getDate())} ${p(d.getHours())}:${p(d.getMinutes())}`;
+}
+
+/* ==================== 星座分析：提交 ==================== */
+$('#btnZodiac').addEventListener('click', () => {
+  clearErr('z-date'); clearErr('z-focus');
+  const yv = $('#zYear').value, mv = $('#zMonth').value, dv = $('#zDay').value;
+  const focus = picked('focus');
+
+  if (!yv || !mv || !dv) return setErr('z-date', '请选择出生日期');
+  if (+yv < 1940 || +yv > 2010) return setErr('z-date', '出生年份需在 1940–2010 之间');
+  if (!focus.length) return setErr('z-focus', '请至少选择一个测算关注点');
+
+  const sign = sunSign(+mv, +dv);
+  const meta = SIGN_META[sign];
+  const gender = $('#zGender').value;
+  const love = $('#zLove').value;
+  const job = $('#zJob').value.trim();
+  const city = $('#zCity').value.trim();
+  const dateStr = `${yv}-${String(mv).padStart(2,'0')}-${String(dv).padStart(2,'0')}`;
+
+  const btn = $('#btnZodiac');
+  const panel = $('#zResult');
+  btn.disabled = true; btn.textContent = '生成中…';
+  showLoading(panel, '正在读取星象数据…');
+
+  setTimeout(() => {
+    const who = [gender ? `${gender}性` : '', job ? `身份是「${job}」` : '', love ? `目前${love}` : '', city ? `在${city}` : '']
+      .filter(Boolean).join('、');
+    const fortune = {
+      '事业': '近期有几个需要你独立拍板的节点，先厘清目标再动手，会比边做边改省下不少力气。适合把搁置已久的方案重新捡起来，短期看不到结果也不必急。',
+      '感情': '关系里容易把话说重。先讲感受，再讲结论，对方会更容易接住你。单身者近期遇到的人节奏偏慢，不必急着定性。',
+      '健康': '作息和肩颈是这段时期的薄弱点。连续久坐后起身活动五分钟，比周末一次性补觉有效得多。',
+      '财运': '支出主要来自计划外的小额消费，单笔不起眼，累计起来却不小。给自己设一个每周上限，月末会轻松很多。'
+    };
+
+    panel.innerHTML = `
+      <div class="result-body">
+        <div class="result-head">
+          <div class="l">
+            <div class="sign-badge">${meta.code}</div>
+            <div>
+              <h3>${sign} · ${meta.el}象</h3>
+              <div class="meta">${dateStr}${$('#zHour').value ? ' · ' + String($('#zHour').value).padStart(2,'0') + ':00' : ''}${city ? ' · ' + city : ''}</div>
+            </div>
+          </div>
+          <div class="time">${nowStr()}</div>
+        </div>
+
+        <div class="sec">
+          <div class="sec-h">性格特点</div>
+          <p>${meta.line}${who ? '结合你' + who + '的背景，' : ''}你的优势不在于爆发，而在于能把一件事持续做下去；需要留意的是，别把「再等等」变成习惯。</p>
+        </div>
+
+        <div class="sec">
+          <div class="sec-h">近期运势</div>
+          <dl class="fortune">
+            ${['事业','感情','健康','财运'].map(k => `<div><dt>${k}</dt><dd>${fortune[k]}</dd></div>`).join('')}
+          </dl>
+        </div>
+
+        <div class="sec">
+          <div class="sec-h">幸运色 · 幸运数字</div>
+          <div class="lucky">
+            <div class="lucky-card"><span class="dot" style="background:${meta.hex}"></span><div><b>幸运色</b><span>${meta.color}</span></div></div>
+            <div class="lucky-card"><span class="num">${meta.num}</span><div><b>幸运数字</b><span class="en">LUCKY NUMBER</span></div></div>
+          </div>
+        </div>
+
+        <div class="sec">
+          <div class="sec-h">建议与提醒</div>
+          <ul class="tips">
+            <li>你关注的是「${focus.join('、')}」，这段时间把精力集中在一到两项上，比同时推进五件事更容易看到进展。</li>
+            <li>遇到需要表态的场合，先写下来再开口，你的表达会比即兴时更稳。</li>
+            <li>给自己留一段不产出、不社交的时间，${sign}的续航靠的是独处，而不是硬撑。</li>
+          </ul>
+        </div>
+      </div>`;
+
+    btn.disabled = false; btn.textContent = '重新生成';
+    toast('报告已生成并保存到历史记录');
+  }, 1400);
+});
+
+/* ==================== 解梦：字数统计 ==================== */
+const dText = $('#dText');
+dText.addEventListener('input', () => {
+  const n = dText.value.length;
+  const c = $('#dCounter');
+  c.textContent = n + ' / 500';
+  c.classList.toggle('warn', n > 500);
+  clearErr('d-text');
+});
+
+/* ==================== 解梦：提交 ==================== */
+$('#btnDream').addEventListener('click', () => {
+  ['d-text','d-gender','d-age','d-job','d-state','d-focus'].forEach(clearErr);
+  const text = dText.value.trim();
+  const when = $('#dWhen').value;
+  const gender = $('#dGender').value;
+  const age = $('#dAge').value;
+  const job = $('#dJob').value.trim();
+  const state = picked('state');
+  const focus = picked('dfocus');
+
+  if (!text || !when || !gender || !age || !job || !state.length || !focus.length){
+    if (!text) setErr('d-text', '请填写完整信息');
+    if (!gender) setErr('d-gender', '请填写完整信息');
+    if (!age) setErr('d-age', '请填写完整信息');
+    if (!job) setErr('d-job', '请填写完整信息');
+    if (!state.length) setErr('d-state', '请至少选择一个近期状态');
+    if (!focus.length) setErr('d-focus', '请至少选择一个解梦关注点');
+    if (!text || !when || !gender || !age || !job) toast('请填写完整信息');
+    return;
+  }
+  if (text.length < 10) return setErr('d-text', '请至少输入 10 个字符');
+  if (text.length > 500) return setErr('d-text', '梦境内容不能超过 500 个字符');
+
+  const btn = $('#btnDream');
+  const panel = $('#dResult');
+  btn.disabled = true; btn.textContent = '解读中…';
+  showLoading(panel, '正在解析梦境意象…');
+
+  setTimeout(() => {
+    const shortText = text.length > 20 ? text.slice(0, 20) + '…' : text;
+    const seed = text.length + focus.length;
+    const verdicts = [
+      { k:'good', label:'好梦' },
+      { k:'normal', label:'普通' },
+      { k:'warn', label:'需要注意' }
+    ];
+    const v = verdicts[seed % 3];
+
+    const angleMap = {
+      '事业': '梦里反复出现的场景，多半对应现实中一件尚未落地的事。你对它的在意程度，比你以为的更高。近期不必急着给答案，先把手上的事收口。',
+      '感情': '梦中出现的距离感或追赶感，往往对应关系里「说不上哪里不对」的那部分。它可能只是你对自己的要求变高了，不一定与对方有关。',
+      '健康': '梦里的身体感受值得留意。持续疲惫时，大脑会用梦境替你表达。先把睡眠和饮食调回规律，情绪会跟着稳下来。'
+    };
+
+    panel.innerHTML = `
+      <div class="result-body">
+        <div class="result-head">
+          <div class="l">
+            <div class="sign-badge vi">梦</div>
+            <div>
+              <h3>「${shortText}」</h3>
+              <div class="meta">${when} · ${gender} · ${age} 岁 · ${job}</div>
+            </div>
+          </div>
+          <div class="time">${nowStr()}</div>
+        </div>
+
+        <div class="sec">
+          <div class="sec-h vi">梦境核心寓意</div>
+          <p>这个梦并不是预言，更像是一次情绪的自我整理。你在梦里经历的场景，对应现实中的${state[0]}状态——当白天难以直面的部分被压下去，它就会在夜里换一种样子出现。梦里的紧张或松弛，反映的是你对某件事的掌控感，而不是那件事的真实走向。</p>
+          <p>梦里出现的场景切换与人物，通常是你近期关注的事和人的重组。${when === '今天' || when === '昨晚' ? '时间很近，说明这件事仍在持续影响你。' : '隔了一段时间仍然记得，说明它留下的情绪分量不轻。'}</p>
+        </div>
+
+        <div class="sec">
+          <div class="sec-h vi">多角度解读</div>
+          <div class="angles">
+            ${focus.map(f => `<div class="angle"><h4>${f}</h4><p>${angleMap[f]}</p></div>`).join('')}
+          </div>
+        </div>
+
+        <div class="sec">
+          <div class="sec-h vi">现实生活建议</div>
+          <ul class="tips">
+            <li>把梦里最让你在意的那个画面写下来，一句话就够，写出来情绪就落地了一半。</li>
+            <li>这段时间给自己留出固定的睡眠时间，梦境频繁往往和作息紊乱相关。</li>
+            <li>找一个人把梦讲一遍，讲的过程往往比任何解读都更接近答案。</li>
+            <li>如果同一个场景反复出现，先留意现实中是不是有一件事一直被推迟。</li>
+          </ul>
+        </div>
+
+        <div class="sec">
+          <div class="sec-h vi">整体评价</div>
+          <span class="verdict ${v.k}"><i></i>${v.label}</span>
+        </div>
+      </div>`;
+
+    btn.disabled = false; btn.textContent = '重新解读';
+    toast('解读已生成并保存到历史记录');
+  }, 1500);
+});
+
+/* ==================== 页头操作 ==================== */
+$('#btnHistory').addEventListener('click', () => {
+  toast('历史记录页不在本次设计范围');
+});
+$('#btnLogout').addEventListener('click', () => {
+  authed = false;
+  sessionStorage.removeItem(AUTH_KEY);
+  toast('已退出登录');
+  go('auth');
+});
+
+/* 回车提交 */
+$('#acc').addEventListener('keydown', e => { if (e.key === 'Enter') $('#btnLogin').click(); });
+$('#pwd').addEventListener('keydown', e => { if (e.key === 'Enter') $('#btnLogin').click(); });
+
+/* 启动 */
+render();
+</script>
+</body>
+</html>
